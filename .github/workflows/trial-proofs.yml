@@ -1,0 +1,36 @@
+name: Trial proofs
+
+on:
+  push:
+    branches: [ trial-proofs ]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  why3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+    - uses: actions/checkout@v4
+    - name: Setup environment
+      run: |
+        sudo apt update && sudo apt install opam libzmq3-dev
+        opam init --bare
+        opam --cli=2.1 var --global in-creusot-ci=true
+    - name: Install solvers
+      # We use a custom why3find.json with a false baseline calibration because timing in CI are so
+      # unstable and make the proofs fail in many cases.
+      run: |
+        mv -f ci/why3find.json .
+        ./INSTALL prelude why3 provers why3-conf
+        echo -e "\n>> ~/.config/creusot/why3.conf:\n"
+        cat ~/.config/creusot/why3.conf
+    - name: Prove the function pointer test
+      run: ./t why3 --why3-all "closures/15_fn_pointers"
+    - name: Prove the other closure tests
+      if: always()
+      run: ./t why3 --why3-all "closures"
