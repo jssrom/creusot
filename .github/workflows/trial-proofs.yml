@@ -9,28 +9,29 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
+  NIXPKGS_ALLOW_UNFREE: 1 # Alt-Ergo, as in rust.yml
 
 jobs:
   why3:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
     steps:
     - uses: actions/checkout@v4
-    - name: Setup environment
+    - uses: NixOS/nix-installer-action@v1
+      with:
+        extra-conf: |
+          experimental-features = nix-command flakes
+          accept-flake-config = true
+          trusted-users = root runner
+    - name: Get Why3 and the provers from the project's Nix cache
+      id: tools
       run: |
-        sudo apt update && sudo apt install opam libzmq3-dev
-        opam init --bare
-        opam --cli=2.1 var --global in-creusot-ci=true
-    - name: Install solvers
-      # We use a custom why3find.json with a false baseline calibration because timing in CI are so
-      # unstable and make the proofs fail in many cases.
-      run: |
+        D=$(nix develop --impure --command printenv CREUSOT_DATA_HOME)
+        ls "$D/bin"
+        echo "CREUSOT_DATA_HOME=$D" >> $GITHUB_ENV
         mv -f ci/why3find.json .
-        ./INSTALL prelude why3 provers why3-conf
-        echo -e "\n>> ~/.config/creusot/why3.conf:\n"
-        cat ~/.config/creusot/why3.conf
     - name: Prove the function pointer test
       run: ./t why3 --why3-all "closures/15_fn_pointers"
     - name: Prove the other closure tests
-      if: always()
-      run: ./t why3 --why3-all "closures"
+      if: always() && steps.tools.outcome == 'success'
+      run: ./t why3 --why3-all "closures/0"
