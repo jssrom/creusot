@@ -30,8 +30,23 @@ jobs:
         ls "$D/bin"
         echo "CREUSOT_DATA_HOME=$D" >> $GITHUB_ENV
         mv -f ci/why3find.json .
-    - name: Prove the function pointer test
-      run: ./t why3 --why3-all "closures/15_fn_pointers"
-    - name: Prove the other closure tests
+    - name: Write why3.conf
+      # Same content as `./INSTALL why3-conf`, which can't write to the Nix store
+      run: |
+        mkdir -p ~/.config/creusot
+        cargo run -q --bin creusot-install -- --dry-run why3-conf > /tmp/conf.sh
+        cat /tmp/conf.sh
+        sed -n '/why3.conf << EOF/,/^EOF/p' /tmp/conf.sh | sed '1d;$d' > ~/.config/creusot/why3.conf
+        cat ~/.config/creusot/why3.conf
+    - name: Search for the proofs of the function pointer test
+      run: ./t why3 --update --why3-all "closures/15_fn_pointers"
+    - name: Print the recorded proofs
       if: always() && steps.tools.outcome == 'success'
-      run: ./t why3 --why3-all "closures/0"
+      run: |
+        git status --short tests
+        cat tests/why3find.proofs/should_succeed.closures.15_fn_pointers.json
+    - name: Replay the function pointer test
+      run: ./t why3 --why3-all "closures/15_fn_pointers"
+    - name: Replay the other closure tests
+      if: always() && steps.tools.outcome == 'success'
+      run: ./t why3 --why3-all "closures/"
