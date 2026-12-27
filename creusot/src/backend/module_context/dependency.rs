@@ -114,6 +114,9 @@ impl<'tcx> Dependency<'tcx> {
             Dependency::DynCast(source, target) | Dependency::FnPtrCast(source, target) => {
                 &type_string(ctx.tcx, type_string(ctx.tcx, String::new(), target) + "_of", source)
             }
+            Dependency::FnPtrCast(source, _) => {
+                &type_string(ctx.tcx, "fn_ptr_of".to_string(), source)
+            }
             Dependency::PrivateResolve(..) => "resolve__private",
             Dependency::PrivateTyInv(..) => "inv__private",
         };

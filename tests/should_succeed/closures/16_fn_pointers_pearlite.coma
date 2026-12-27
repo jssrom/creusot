@@ -24,16 +24,17 @@ module M_generic
 
   meta "rewrite_def" predicate postcondition_id
 
-  constant FnPtr_of_id : Opaque.ptr
+  constant fn_ptr_of_id : Opaque.ptr
 
-  axiom fn_ptr_precondition: forall args: t_T [precondition_FnPtr FnPtr_of_id args]. precondition_FnPtr FnPtr_of_id args
+  axiom fn_ptr_precondition:
+    forall args: t_T [precondition_FnPtr fn_ptr_of_id args]. precondition_FnPtr fn_ptr_of_id args
       = precondition_id () args
 
   axiom fn_ptr_postcondition:
-    forall args: t_T, result: t_T [postcondition_FnPtr FnPtr_of_id args result]. postcondition_FnPtr FnPtr_of_id args result
+    forall args: t_T, result: t_T [postcondition_FnPtr fn_ptr_of_id args result]. postcondition_FnPtr fn_ptr_of_id args result
       = postcondition_id () args result
 
-  constant id_pointer_T: Opaque.ptr = FnPtr_of_id
+  constant id_pointer_T: Opaque.ptr = fn_ptr_of_id
 
   meta "compute_max_steps" 1000000
 
@@ -91,14 +92,14 @@ module M_implicit_cast
 
   meta "rewrite_def" predicate postcondition_incr
 
-  constant FnPtr_of_incr : Opaque.ptr
+  constant fn_ptr_of_incr : Opaque.ptr
 
   axiom fn_ptr_precondition:
-    forall args: UInt32.t [precondition_FnPtr FnPtr_of_incr args]. precondition_FnPtr FnPtr_of_incr args
+    forall args: UInt32.t [precondition_FnPtr fn_ptr_of_incr args]. precondition_FnPtr fn_ptr_of_incr args
       = precondition_incr () args
 
   axiom fn_ptr_postcondition:
-    forall args: UInt32.t, result: UInt32.t [postcondition_FnPtr FnPtr_of_incr args result]. postcondition_FnPtr FnPtr_of_incr args result
+    forall args: UInt32.t, result: UInt32.t [postcondition_FnPtr fn_ptr_of_incr args result]. postcondition_FnPtr fn_ptr_of_incr args result
       = postcondition_incr () args result
 
   meta "compute_max_steps" 1000000
@@ -107,7 +108,7 @@ module M_implicit_cast
 
   function implicit_cast : ()
 
-  goal vc_implicit_cast: [@stop_split] [@expl:implicit_cast ensures] accepts FnPtr_of_incr (3: UInt32.t)
+  goal vc_implicit_cast: [@stop_split] [@expl:implicit_cast ensures] accepts fn_ptr_of_incr (3: UInt32.t)
 end
 module M_in_assertion
   use creusot.int.UInt32
@@ -133,14 +134,14 @@ module M_in_assertion
 
   meta "rewrite_def" predicate postcondition_incr
 
-  constant FnPtr_of_incr : Opaque.ptr
+  constant fn_ptr_of_incr : Opaque.ptr
 
   axiom fn_ptr_precondition:
-    forall args: UInt32.t [precondition_FnPtr FnPtr_of_incr args]. precondition_FnPtr FnPtr_of_incr args
+    forall args: UInt32.t [precondition_FnPtr fn_ptr_of_incr args]. precondition_FnPtr fn_ptr_of_incr args
       = precondition_incr () args
 
   axiom fn_ptr_postcondition:
-    forall args: UInt32.t, result: UInt32.t [postcondition_FnPtr FnPtr_of_incr args result]. postcondition_FnPtr FnPtr_of_incr args result
+    forall args: UInt32.t, result: UInt32.t [postcondition_FnPtr fn_ptr_of_incr args result]. postcondition_FnPtr fn_ptr_of_incr args result
       = postcondition_incr () args result
 
   meta "compute_max_steps" 1000000
@@ -149,9 +150,9 @@ module M_in_assertion
 
   let in_assertion (return (x: ())) = (! bb0
     [ bb0 = s0
-      [ s0 = {[@expl:assertion] precondition_FnPtr FnPtr_of_incr (3: UInt32.t)} s1
-      | s1 = {[@expl:assertion] not precondition_FnPtr FnPtr_of_incr (1000: UInt32.t)} s2
-      | s2 = {[@expl:assertion] forall r: UInt32.t. postcondition_FnPtr FnPtr_of_incr (3: UInt32.t) r
+      [ s0 = {[@expl:assertion] precondition_FnPtr fn_ptr_of_incr (3: UInt32.t)} s1
+      | s1 = {[@expl:assertion] not precondition_FnPtr fn_ptr_of_incr (1000: UInt32.t)} s2
+      | s2 = {[@expl:assertion] forall r: UInt32.t. postcondition_FnPtr fn_ptr_of_incr (3: UInt32.t) r
           -> UInt32.t'int r = 4}
         s3
       | s3 = return {_ret} ] ] [ & _ret: () = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
@@ -205,14 +206,14 @@ module M_trait_method
 
   predicate postcondition_FnPtr (self: Opaque.ptr) (args: t_T) (result: ())
 
-  constant FnPtr_of_method : Opaque.ptr
+  constant fn_ptr_of_method : Opaque.ptr
 
   axiom fn_ptr_precondition:
-    forall args: t_T [precondition_FnPtr FnPtr_of_method args]. precondition_FnPtr FnPtr_of_method args
+    forall args: t_T [precondition_FnPtr fn_ptr_of_method args]. precondition_FnPtr fn_ptr_of_method args
       = precondition_method () args
 
   axiom fn_ptr_postcondition:
-    forall args: t_T, result: () [postcondition_FnPtr FnPtr_of_method args result]. postcondition_FnPtr FnPtr_of_method args result
+    forall args: t_T, result: () [postcondition_FnPtr fn_ptr_of_method args result]. postcondition_FnPtr fn_ptr_of_method args result
       = postcondition_method () args result
 
   meta "compute_max_steps" 1000000
@@ -224,5 +225,5 @@ module M_trait_method
   function trait_method_T (x: t_T) : ()
 
   goal vc_trait_method_T: inv_T x /\ ok_T x
-    -> ([@stop_split] [@expl:trait_method ensures] precondition_FnPtr FnPtr_of_method x)
+    -> ([@stop_split] [@expl:trait_method ensures] precondition_FnPtr fn_ptr_of_method x)
 end
