@@ -38,15 +38,16 @@ jobs:
         cat /tmp/conf.sh
         sed -n '/why3.conf << EOF/,/^EOF/p' /tmp/conf.sh | sed '1d;$d' > ~/.config/creusot/why3.conf
         cat ~/.config/creusot/why3.conf
-    - name: Search for the proofs of the function pointer test
-      run: ./t why3 --update --why3-all "closures/15_fn_pointers"
+    - name: Search for the proofs of the function pointer tests
+      run: ./t why3 --update --why3-all "_fn_pointers"
     - name: Print the recorded proofs
       if: always() && steps.tools.outcome == 'success'
       run: |
         git status --short tests
-        cat tests/why3find.proofs/should_succeed.closures.15_fn_pointers.json
-    - name: Replay the function pointer test
-      run: ./t why3 --why3-all "closures/15_fn_pointers"
+        git diff tests
+        cat tests/why3find.proofs/should_succeed.closures.16_fn_pointers_pearlite.json
+    - name: Replay the function pointer tests
+      run: ./t why3 --why3-all "_fn_pointers"
     - name: Replay the other closure tests
       if: always() && steps.tools.outcome == 'success'
       run: ./t why3 --why3-all "closures/"
